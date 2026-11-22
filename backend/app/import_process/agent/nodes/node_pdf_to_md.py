@@ -101,20 +101,20 @@ def _step_2_upload_and_poll(pdf_path_obj: Path, output_dir_obj: Path) -> str:
     batch_id = resp_data["data"]["batch_id"]
     logger.info(f"获取上传链接成功，batch_id: {batch_id}")
 
-    # 2. 上传文件
-    with open(pdf_path_obj, "rb") as f:
-        file_data = f.read()
-
+    # 2. 上传文件（流式，避免大 PDF 一次性读入内存）
     upload_session = requests.Session()
     upload_session.trust_env = False
 
     try:
-        put_resp = upload_session.put(url=signed_url, data=file_data, timeout=60)
-        if put_resp.status_code != 200:
-            pdf_headers = {"Content-Type": "application/pdf"}
-            put_resp = upload_session.put(url=signed_url, data=file_data, headers=pdf_headers, timeout=60)
+        with open(pdf_path_obj, "rb") as f:
+            put_resp = upload_session.put(url=signed_url, data=f, timeout=60)
             if put_resp.status_code != 200:
-                raise RuntimeError(f"文件上传失败，状态码: {put_resp.status_code}")
+                # 重试：显式指定 Content-Type
+                f.seek(0)
+                pdf_headers = {"Content-Type": "application/pdf"}
+                put_resp = upload_session.put(url=signed_url, data=f, headers=pdf_headers, timeout=60)
+                if put_resp.status_code != 200:
+                    raise RuntimeError(f"文件上传失败，状态码: {put_resp.status_code}")
         logger.info(f"文件上传成功: {pdf_path_obj.name}")
     finally:
         upload_session.close()
