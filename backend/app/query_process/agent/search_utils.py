@@ -51,7 +51,7 @@ def normalize_results(results: List[Dict[str, Any]], source: str) -> List[Dict[s
             "part": entity.get("part", 0),
             "file_title": entity.get("file_title", ""),
             "item_name": entity.get("item_name", ""),
-            "score": hit.get("distance", 0.0),
+            "score": float(hit.get("distance") or 0.0),
             "source": source,
         }
         chunks.append(chunk)
