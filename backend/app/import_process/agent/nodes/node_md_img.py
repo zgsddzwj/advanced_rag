@@ -174,7 +174,9 @@ def _step_4_upload_and_replace(doc_stem: str, targets, summaries: Dict[str, str]
     urls = {}
     def _upload_single(img_file: str, img_path: str) -> Tuple[str, str]:
         object_name = f"{upload_dir}/{img_file}"
-        content_type = f"image/{os.path.splitext(img_file)[1][1:]}"
+        ext = os.path.splitext(img_file)[1][1:].lower()
+        # jpg → jpeg 修正：标准 MIME 为 image/jpeg
+        content_type = f"image/{'jpeg' if ext == 'jpg' else ext}"
         img_url = upload_file(img_path, object_name, content_type)
         return img_file, img_url
 
