@@ -24,12 +24,13 @@ def node_entry(state: ImportGraphState) -> ImportGraphState:
             logger.error(f"【{func_name}】核心参数缺失：local_file_path 为空")
             return state
 
-        # 2. 根据文件后缀判断类型，设置对应解析开关
-        if document_path.endswith(".pdf"):
+        # 2. 根据文件后缀判断类型，设置对应解析开关（大小写不敏感）
+        lower_path = document_path.lower()
+        if lower_path.endswith(".pdf"):
             logger.info(f"文件类型: PDF → 开启PDF解析流程")
             state["is_pdf_read_enabled"] = True
             state["pdf_path"] = document_path
-        elif document_path.endswith(".md"):
+        elif lower_path.endswith(".md"):
             logger.info(f"文件类型: MD → 开启MD解析流程")
             state["is_md_read_enabled"] = True
             state["md_path"] = document_path
