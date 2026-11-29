@@ -154,7 +154,7 @@ def hybrid_search(
     collection_name: str,
     reqs: List[AnnSearchRequest],
     limit: int = 5,
-    output_fields: List[str] = None,
+    output_fields: Optional[List[str]] = None,
     rrf_k: Optional[int] = None,
 ) -> List[List[Dict]]:
     """
