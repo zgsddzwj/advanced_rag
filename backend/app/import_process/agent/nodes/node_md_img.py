@@ -66,7 +66,7 @@ def _step_1_get_content(state: ImportGraphState) -> Tuple[str, Path, Path]:
     """获取MD内容、文件路径、图片文件夹路径"""
     md_file_path = state["md_path"]
     if not md_file_path:
-        raise FileNotFoundError(f"状态中无有效MD文件路径: {state.get('md_path')}")
+        raise FileNotFoundError(f"状态中无有效MD文件路径: {md_file_path}")
 
     path_obj = Path(md_file_path)
     if not state.get("md_content"):
