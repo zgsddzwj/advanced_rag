@@ -111,6 +111,11 @@ def _get_chunk_key(chunk: Dict[str, Any]) -> str:
     chunk_id = chunk.get("chunk_id", "")
     if chunk_id:
         return str(chunk_id)
-    # 无 chunk_id 则用 content 前缀直接作为键（去重用途，无需加密哈希）
+    # 无 chunk_id 则用 content 前缀作为键（去重用途，无需加密哈希）
     content = chunk.get("content", "")[:200]
-    return f"content_{content}"
+    if content:
+        return f"content_{content}"
+    # content 也为空时，用 file_title + title 组合兜底，避免全部回退为同一 key 导致误去重
+    file_title = chunk.get("file_title", "")
+    title = chunk.get("title", "")
+    return f"empty_{file_title}_{title}"
