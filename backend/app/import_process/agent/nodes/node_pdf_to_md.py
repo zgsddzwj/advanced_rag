@@ -19,6 +19,9 @@ from app.conf.settings import settings
 MINERU_BASE_URL = settings.mineru_base_url
 MINERU_API_TOKEN = settings.mineru_api_token
 
+# PDF 云端解析超时上限（秒）
+MINERU_PARSE_TIMEOUT_SECONDS = 600
+
 
 def node_pdf_to_md(state: ImportGraphState) -> ImportGraphState:
     """PDF转MD核心处理节点"""
@@ -122,7 +125,7 @@ def _step_2_upload_and_poll(pdf_path_obj: Path, output_dir_obj: Path) -> str:
     # 3. 轮询任务状态（指数退避，减少长任务的无效 API 调用）
     poll_url = f"{MINERU_BASE_URL}/extract-results/batch/{batch_id}"
     start_time = time.time()
-    timeout_seconds = 600
+    timeout_seconds = MINERU_PARSE_TIMEOUT_SECONDS
     poll_interval = 3
     max_poll_interval = 15
 
