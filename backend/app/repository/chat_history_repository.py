@@ -3,7 +3,7 @@
 chat_message 集合的数据访问：多轮对话的写入、查询、清空
 支持注入集合替身，便于业务逻辑脱离 MongoDB 单测
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from pymongo import DESCENDING
@@ -53,7 +53,7 @@ class ChatHistoryRepository:
             "rewritten_query": rewritten_query or "",
             "item_names": item_names,
             "image_urls": image_urls,
-            "ts": datetime.now().timestamp(),
+            "ts": datetime.now(timezone.utc).timestamp(),
         }
         if message_id:
             from bson import ObjectId
