@@ -5,9 +5,9 @@
 import os
 import uuid
 
-from app.core.exceptions import NotFoundError, UpstreamServiceError
+from app.core.exceptions import NotFoundError, UpstreamServiceError, FileValidationError
 from app.core.logger import logger
-from app.utils.file_utils import validate_upload_name
+from app.utils.file_utils import validate_upload_name, MAX_FILE_SIZE
 from app.utils.path_util import PROJECT_ROOT
 from app.clients.document_meta_utils import compute_content_hash
 from app.clients.kafka_producer import publish_document_event
@@ -121,12 +121,23 @@ class DocumentService:
         task_id = str(uuid.uuid4())[:8]
         saved_filename = f"{task_id}_{safe_filename}"
         saved_path = UPLOAD_DIR / saved_filename
-        with open(saved_path, "wb") as f:
-            while True:
-                chunk = await upload.read(1024 * 1024)
-                if not chunk:
-                    break
-                f.write(chunk)
+        size = 0
+        try:
+            with open(saved_path, "wb") as f:
+                while True:
+                    chunk = await upload.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    size += len(chunk)
+                    if size > MAX_FILE_SIZE:
+                        raise FileValidationError(
+                            f"文件大小超过限制（上限 {MAX_FILE_SIZE / 1024 / 1024:.0f}MB）",
+                            code="FILE_TOO_LARGE",
+                        )
+                    f.write(chunk)
+        except Exception:
+            saved_path.unlink(missing_ok=True)
+            raise
 
         content_hash = compute_content_hash(str(saved_path))
         meta = self.meta_repo.get(file_title)
