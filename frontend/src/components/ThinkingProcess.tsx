@@ -76,8 +76,8 @@ export default function ThinkingProcess() {
         {/* 展开的步骤列表 */}
         {!collapsed && (
           <div className="px-4 pb-3 space-y-1.5">
-            {steps.map((step, i) => (
-              <div key={i} className="flex items-center gap-2 text-xs">
+            {steps.map((step) => (
+              <div key={step.node} className="flex items-center gap-2 text-xs">
                 <div className={`w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 ${
                   step.done ? 'bg-green-50 dark:bg-green-500/15' : 'bg-amber-50 dark:bg-amber-500/15'
                 }`}>
