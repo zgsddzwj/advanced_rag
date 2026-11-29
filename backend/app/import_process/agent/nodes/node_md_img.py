@@ -18,6 +18,9 @@ from langchain_core.messages import HumanMessage
 from app.core.logger import logger
 from app.conf.settings import settings
 
+# VLM 单张图片大小上限（20MB），超过则跳过 VLM 摘要避免内存峰值
+MAX_IMAGE_SIZE_BYTES = 20 * 1024 * 1024
+
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp"}
 
 
@@ -113,6 +116,9 @@ def _step_2_scan_images(md_content: str, images_dir: Path) -> List[Tuple[str, st
 
 
 def _encode_image_to_base64(image_path: str) -> str:
+    file_size = os.path.getsize(image_path)
+    if file_size > MAX_IMAGE_SIZE_BYTES:
+        raise ValueError(f"图片过大 ({file_size / 1024 / 1024:.1f}MB)，超过 VLM 处理上限 {MAX_IMAGE_SIZE_BYTES / 1024 / 1024:.0f}MB: {image_path}")
     with open(image_path, "rb") as img_file:
         return base64.b64encode(img_file.read()).decode("utf-8")
 
