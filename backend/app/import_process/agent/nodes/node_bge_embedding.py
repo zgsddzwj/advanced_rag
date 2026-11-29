@@ -27,8 +27,12 @@ def node_bge_embedding(state: ImportGraphState) -> ImportGraphState:
             logger.warning("无有效切片数据，跳过向量化")
             return state
 
-        # 提取所有Chunk的文本内容
+        # 提取所有Chunk的文本内容，过滤空文本避免无效 API 调用
         texts = [chunk.get("content", "") for chunk in chunks]
+        empty_count = sum(1 for t in texts if not t)
+        if empty_count > 0:
+            logger.warning(f"发现 {empty_count} 个空内容 Chunk，将填充占位文本避免 API 报错")
+        texts = [t if t else " " for t in texts]
 
         logger.info(f"开始向量化，共 {len(texts)} 条文本，批量大小: {BATCH_SIZE}")
 
