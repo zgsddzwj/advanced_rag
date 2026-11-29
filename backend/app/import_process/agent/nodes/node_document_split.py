@@ -102,7 +102,12 @@ def _step_2_split_by_titles(content: str, file_title: str) -> Tuple[List[Dict[st
     return sections, title_count, len(lines)
 
 
-def _step_3_handle_no_title(content, sections, title_count, file_title):
+def _step_3_handle_no_title(
+    content: str,
+    sections: List[Dict[str, Any]],
+    title_count: int,
+    file_title: str,
+) -> List[Dict[str, Any]]:
     """无标题兜底处理"""
     if title_count == 0:
         logger.warning(f"未识别到任何MD标题，将全文作为单个章节处理")
