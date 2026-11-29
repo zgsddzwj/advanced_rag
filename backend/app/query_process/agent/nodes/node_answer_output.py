@@ -174,8 +174,8 @@ def _invoke_generate(prompt: str) -> str:
 def _extract_image_urls(answer: str) -> List[str]:
     """从回答中提取图片 URL"""
     urls = []
-    match = IMAGE_BLOCK_PATTERN.search(answer)
-    if match:
+    # 搜索所有图片区块（LLM 可能生成多个区块）
+    for match in IMAGE_BLOCK_PATTERN.finditer(answer):
         block = match.group(1)
         for line in block.strip().split("\n"):
             line = line.strip()
