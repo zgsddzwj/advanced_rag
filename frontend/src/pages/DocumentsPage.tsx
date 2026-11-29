@@ -220,8 +220,8 @@ export default function DocumentsPage() {
               </div>
             )}
             <div className="space-y-3">
-              {filteredChunks.map((chunk) => {
-                const idx = chunks.indexOf(chunk) + 1
+              {filteredChunks.map((chunk, displayIdx) => {
+                const idx = displayIdx + 1
                 return (
                   <div key={`${chunk.file_title}_${chunk.part}_${idx}`} className="surface rounded-xl shadow-sm overflow-hidden transition-colors">
                     {/* 切片头部 */}
