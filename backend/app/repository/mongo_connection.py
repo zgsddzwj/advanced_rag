@@ -5,6 +5,7 @@ MongoDB 连接管理器（演进3）
 每个导入该模块的进程都要等待完整的 serverSelectionTimeout。
 """
 from typing import Optional
+import threading
 
 from pymongo import MongoClient
 from pymongo.database import Database
@@ -13,17 +14,20 @@ from app.conf.settings import settings
 from app.core.logger import logger
 
 _client: Optional[MongoClient] = None
+_client_lock = threading.Lock()
 
 
 def get_mongo_client() -> MongoClient:
-    """获取 MongoClient 懒加载单例"""
+    """获取 MongoClient 懒加载单例（线程安全双检锁）"""
     global _client
     if _client is None:
-        _client = MongoClient(
-            settings.mongo_url,
-            serverSelectionTimeoutMS=settings.mongo_server_selection_timeout_ms,
-        )
-        logger.info(f"MongoDB 客户端已建立: db={settings.mongo_db_name}")
+        with _client_lock:
+            if _client is None:
+                _client = MongoClient(
+                    settings.mongo_url,
+                    serverSelectionTimeoutMS=settings.mongo_server_selection_timeout_ms,
+                )
+                logger.info(f"MongoDB 客户端已建立: db={settings.mongo_db_name}")
     return _client
 
 
