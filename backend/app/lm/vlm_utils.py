@@ -41,5 +41,6 @@ def describe_image(image_url: str) -> str:
     ])
 
     response = vlm.invoke([message])
-    logger.info(f"VLM 图片描述完成: {response.content[:50]}...")
-    return response.content
+    content = getattr(response, "content", "") or ""
+    logger.info(f"VLM 图片描述完成: {content[:50]}...")
+    return content
