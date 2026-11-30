@@ -63,7 +63,7 @@ def list_prompts() -> List[str]:
     if not os.path.exists(PROMPT_DIR):
         return []
     return sorted(
-        f.replace(".prompt", "")
+        os.path.splitext(f)[0]
         for f in os.listdir(PROMPT_DIR)
         if f.endswith(".prompt")
     )
