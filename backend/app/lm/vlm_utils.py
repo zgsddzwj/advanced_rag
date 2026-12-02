@@ -2,6 +2,7 @@
 VLM 客户端封装（Qwen-VL-Plus via 百炼）
 用于图片语义理解，生成图片文本描述
 """
+import threading
 from typing import Optional
 from langchain_openai import ChatOpenAI
 from langchain_core.messages import HumanMessage
@@ -10,19 +11,22 @@ from app.utils.retry_utils import with_retry
 from app.conf.settings import settings
 
 _vlm_client: Optional[ChatOpenAI] = None
+_vlm_client_lock = threading.Lock()
 
 
 def get_vlm_client() -> ChatOpenAI:
-    """获取 VLM 客户端单例"""
+    """获取 VLM 客户端单例（线程安全双检锁）"""
     global _vlm_client
     if _vlm_client is None:
-        _vlm_client = ChatOpenAI(
-            model=settings.vlm_model_name,
-            api_key=settings.dashscope_api_key,
-            base_url=settings.vlm_base_url,
-            temperature=0.1,
-        )
-        logger.info(f"VLM 客户端初始化成功: {settings.vlm_model_name}")
+        with _vlm_client_lock:
+            if _vlm_client is None:
+                _vlm_client = ChatOpenAI(
+                    model=settings.vlm_model_name,
+                    api_key=settings.dashscope_api_key,
+                    base_url=settings.vlm_base_url,
+                    temperature=0.1,
+                )
+                logger.info(f"VLM 客户端初始化成功: {settings.vlm_model_name}")
     return _vlm_client
 
 
