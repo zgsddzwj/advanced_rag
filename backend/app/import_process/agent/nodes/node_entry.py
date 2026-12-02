@@ -36,6 +36,7 @@ def node_entry(state: ImportGraphState) -> ImportGraphState:
             state["md_path"] = document_path
         else:
             logger.warning(f"不支持的文件格式: {document_path}，仅支持 .pdf/.md")
+            return state
 
         # 3. 提取文件无后缀纯名称，作为全局业务标识
         file_name = os.path.basename(document_path)
