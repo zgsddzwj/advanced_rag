@@ -67,6 +67,9 @@ def _rrf_fuse(
     RRF 融合算法
     score(doc) = sum(1 / (k + rank_i)) for each retrieval source i
     """
+    if not embedding_chunks and not hyde_chunks and not web_search_docs:
+        return []
+
     scores: Dict[str, Dict[str, Any]] = {}
 
     # 统一处理三路检索结果
