@@ -121,8 +121,8 @@ def _parse_llm_response(content: str, fallback_query: str) -> Tuple[str, List[st
     item_names = []
 
     try:
-        # 提取文档主题
-        item_match = re.search(r"文档主题[：:]\s*(.+)", content)
+        # 提取文档主题（DOTALL 确保 . 匹配换行，兼容多行响应）
+        item_match = re.search(r"文档主题[：:]\s*(.+)", content, re.DOTALL)
         if item_match:
             names_str = item_match.group(1).strip()
             # 支持逗号、顿号分隔多个主题
@@ -132,8 +132,8 @@ def _parse_llm_response(content: str, fallback_query: str) -> Tuple[str, List[st
                 if name.strip() and name.strip() != "无"
             ]
 
-        # 提取改写问题
-        query_match = re.search(r"改写问题[：:]\s*(.+)", content)
+        # 提取改写问题（DOTALL 同上）
+        query_match = re.search(r"改写问题[：:]\s*(.+)", content, re.DOTALL)
         if query_match:
             rewritten_query = query_match.group(1).strip()
 
