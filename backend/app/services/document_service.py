@@ -60,7 +60,7 @@ class DocumentService:
                 if title and title not in doc_map[ft]["titles"]:
                     doc_map[ft]["titles"].append(title)
 
-            documents = list(doc_map.values())
+            documents = sorted(doc_map.values(), key=lambda d: d["file_title"])
             return {"documents": documents, "total": len(documents)}
 
         except UpstreamServiceError:
