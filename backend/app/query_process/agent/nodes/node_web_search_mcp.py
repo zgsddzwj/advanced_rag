@@ -56,6 +56,7 @@ def node_web_search_mcp(state: QueryGraphState) -> QueryGraphState:
 def _normalize_web_results(docs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """将网络搜索结果规范化为统一格式"""
     normalized = []
+    total = len(docs)
     for idx, doc in enumerate(docs):
         item = {
             "chunk_id": f"web_{idx}",
@@ -66,7 +67,7 @@ def _normalize_web_results(docs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             "file_title": doc.get("title", ""),
             "item_name": "",
             "url": doc.get("url", ""),
-            "score": 0.0,
+            "score": 1.0 - idx / total if total else 0.0,
             "source": "web",
         }
         normalized.append(item)
