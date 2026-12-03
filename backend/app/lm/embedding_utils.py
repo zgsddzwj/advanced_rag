@@ -3,6 +3,7 @@ Embedding 客户端封装（text-embedding-v3 via 百炼）
 仅生成稠密向量，稀疏向量由 Milvus BM25 自动处理
 演进8：文本→向量结果带 TTL 缓存，重复查询/主题对齐不再重复调用 API
 """
+import threading
 from typing import List, Optional
 from langchain_openai import OpenAIEmbeddings
 from app.core.logger import logger
@@ -11,20 +12,23 @@ from app.utils.retry_utils import with_retry
 from app.conf.settings import settings
 
 _embedding_client: Optional[OpenAIEmbeddings] = None
+_embedding_lock = threading.Lock()
 
 
 def get_embedding_client() -> OpenAIEmbeddings:
-    """获取 Embedding 客户端单例"""
+    """获取 Embedding 客户端单例（线程安全双检锁）"""
     global _embedding_client
     if _embedding_client is None:
-        _embedding_client = OpenAIEmbeddings(
-            model=settings.embedding_model_name,
-            api_key=settings.dashscope_api_key,
-            base_url=settings.embedding_base_url,
-            dimensions=settings.embedding_dimension,
-            check_embedding_ctx_length=False,
-        )
-        logger.info(f"Embedding 客户端初始化成功: {settings.embedding_model_name}")
+        with _embedding_lock:
+            if _embedding_client is None:
+                _embedding_client = OpenAIEmbeddings(
+                    model=settings.embedding_model_name,
+                    api_key=settings.dashscope_api_key,
+                    base_url=settings.embedding_base_url,
+                    dimensions=settings.embedding_dimension,
+                    check_embedding_ctx_length=False,
+                )
+                logger.info(f"Embedding 客户端初始化成功: {settings.embedding_model_name}")
     return _embedding_client
 
 
