@@ -151,7 +151,6 @@ class MilvusRepository:
         if dense_vector:
             data["dense_vector"] = dense_vector
         self.client.insert(collection_name=name, data=[data])
-        self._load(name)
 
     def search_top_item_name(self, dense_vector: List[float], limit: int = 1) -> List[Dict[str, Any]]:
         """主题向量对齐：按稠密向量检索最匹配的文档主题，返回 hits 列表"""
