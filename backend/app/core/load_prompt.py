@@ -65,5 +65,5 @@ def list_prompts() -> List[str]:
     return sorted(
         os.path.splitext(f)[0]
         for f in os.listdir(PROMPT_DIR)
-        if f.endswith(".prompt")
+        if f.endswith(".prompt") and os.path.isfile(os.path.join(PROMPT_DIR, f))
     )
