@@ -118,7 +118,7 @@ def _step_3_handle_no_title(
 def _split_long_section(section: Dict[str, Any], max_length: int = DEFAULT_MAX_CONTENT_LENGTH) -> List[Dict[str, Any]]:
     """超长章节二次切分"""
     content = section.get("content", "") or ""
-    if len(content) <= max_length:
+    if not content or len(content) <= max_length:
         return [section]
 
     content = content.replace("\r\n", "\n").replace("\r", "\n")
