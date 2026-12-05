@@ -6,6 +6,7 @@ HyDE 假设性文档检索节点（节点3）
 """
 import sys
 from typing import List, Dict
+from itertools import chain
 
 from langchain_core.messages import SystemMessage, HumanMessage
 
@@ -116,7 +117,7 @@ def _count_unique_chunks(
 ) -> int:
     """统计两路检索结果的唯一 chunk 数量"""
     seen_ids = set()
-    for chunk in embedding_chunks + hyde_chunks:
+    for chunk in chain(embedding_chunks, hyde_chunks):
         chunk_id = chunk.get("chunk_id", "")
         if chunk_id:
             seen_ids.add(chunk_id)
